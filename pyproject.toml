@@ -33,21 +33,21 @@ extras = []
 dev = [
   "ephemeral-port-reserve==1.1.4",
   "deptry==0.25.1",
-  "httpx==0.28.1",
-  "ty==0.0.94",
+  "httpx==0.29.0",
+  "ty==0.0.112",
   "pytest==9.2.0",
   "pytest-cov==7.1.0",
   "pytest-mock==3.17.0",
   "toml==0.10.2",
   "pytest-xdist==3.8.0",
-  "prek==0.5.9",
+  "prek==0.5.12",
 ]
 docs = [
   "mkdocs==1.6.1",
-  "mkdocs-material==9.8.0",
+  "mkdocs-material==9.8.2",
   "mkdocs-multirepo-plugin==0.8.3",
   "mkdocstrings[python]==1.0.8",
-  "pymdown-extensions==12.3",
+  "pymdown-extensions==13.1.2",
 ]
 
 [tool.setuptools_scm]
