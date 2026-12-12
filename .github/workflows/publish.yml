@@ -22,6 +22,11 @@ jobs:
     steps:
       - uses: $/.github/actions/checkout
       - uses: hynek/build-and-inspect-python-package@67230f7b8410ae0052b39c1efc89d89fff43ff10 # v3.0.2
+        id: build
+      - name: Validate SBOM
+        env:
+          DIST: ${{ steps.build.outputs.dist }}
+        run: uvx --from 'python-sbom[validate]>=0.5.0' python-sbom validate "$DIST"
 
   publish-pypi:
     needs: build-and-inspect-package
