@@ -1,5 +1,10 @@
 [build-system]
-requires = ["setuptools", "setuptools_scm", "wheel"]
+requires = [
+  "setuptools",
+  "setuptools_scm",
+  "wheel",
+  "python-sbom[setuptools]>=0.5.0",
+]
 build-backend = "setuptools.build_meta"
 
 [project]
@@ -59,6 +64,10 @@ version_file = "src/render_engine/__version__.py"
 homepage = "https://github.com/render-engine/render-engine/"
 repository = "https://github.com/render-engine/render-engine/"
 documentation = "https://render-engine.readthedocs.io/en/latest/"
+
+# Enables the setuptools integration: wheels carry the SBOM, while sdists
+# carry the source revision used when building a wheel from the sdist.
+[tool.python-sbom]
 
 [tool.setuptools.package-data]
 "*" = ["*.html", "*.txt", "*.xml", "*.md"]
