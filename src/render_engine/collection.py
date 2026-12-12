@@ -220,7 +220,7 @@ class Collection(BaseObject):
             template_vars["num_of_pages"] = 1
 
         for index, pages in enumerate(archives):
-            yield Archive(
+            archive = Archive(
                 pages=pages,
                 template=getattr(self, "archive_template", None),
                 template_vars=template_vars,
@@ -230,6 +230,8 @@ class Collection(BaseObject):
                 plugin_manager=getattr(self, "plugin_manager", None),
                 is_index=not index,
             )
+            archive.slug_only_url = getattr(self, "slug_only_url", None)
+            yield archive
 
     @property
     def feed(self):
