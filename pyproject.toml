@@ -65,7 +65,8 @@ homepage = "https://github.com/render-engine/render-engine/"
 repository = "https://github.com/render-engine/render-engine/"
 documentation = "https://render-engine.readthedocs.io/en/latest/"
 
-# Enables the setuptools integration: wheels carry the SBOM, while sdists
+# python-sbom is installed by [build-system].requires, but its setuptools
+# plugin only runs when this table is present. Wheels carry the SBOM; sdists
 # carry the source revision used when building a wheel from the sdist.
 [tool.python-sbom]
 
