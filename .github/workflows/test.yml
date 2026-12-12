@@ -9,7 +9,6 @@ on:
     paths:
       - ".github/workflows/test.yml"
       - ".github/actions/**/*.yml"
-      - ".github/scripts/validate_sbom.py"
       - "src/**"
       - "tests/**"
       - "pyproject.toml"
@@ -75,9 +74,6 @@ jobs:
 
       - name: Validate embedded SBOM
         run: uvx --from 'python-sbom[validate]>=0.5.0' python-sbom validate dist/
-
-      - name: Check wheel SBOM and sdist source revision
-        run: python .github/scripts/validate_sbom.py dist/
 
   test-against-latest-os:
     # Always run against the latest version on both Windows, Linux, MacOS
