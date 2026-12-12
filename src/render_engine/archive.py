@@ -6,7 +6,7 @@ from jinja2 import Template
 
 from render_engine.plugins import PluginManager
 
-from .page import BasePage
+from .page import BasePage, RedirectPage
 
 
 class Archive(BasePage):
@@ -54,3 +54,37 @@ class Archive(BasePage):
         self.routes = routes
         self.template = template
         self.template_vars = template_vars
+
+    def _use_slug_only_url(self) -> bool:
+        value = getattr(self, "slug_only_url", None)
+        if value is None:
+            site = getattr(self, "site", None)
+            value = getattr(site, "slug_only_urls", False)
+        return bool(value)
+
+    def render(self, theme_manager) -> int:
+        """Render the archive, using a clean URL when slug-only URLs are enabled."""
+        if not self.archive_index or not self._use_slug_only_url():
+            return super().render(theme_manager)
+
+        route = str(self.routes[0]) if self.routes else "./"
+        if route in (".", "./"):
+            route_path = ""
+        elif route.startswith("./"):
+            route_path = route[2:].strip("/")
+        else:
+            route_path = route.strip("/")
+
+        canonical_route = f"{route_path}/{self._slug}" if route_path else self._slug
+        redirect = RedirectPage(
+            redirect_url=f"/{canonical_route}",
+            path_name=self.path_name,
+        )
+        redirect.routes = [str(route) for route in self.routes]
+        redirect.site = self.site
+        redirect.render(theme_manager)
+
+        self.routes = [canonical_route]
+        self._path_name = "index.html"
+
+        return super().render(theme_manager)
