@@ -1,4 +1,4 @@
-name: Publish prerelease on label
+name: Create and Publish New Release
 
 on:
   workflow_dispatch:
