@@ -18,7 +18,7 @@ concurrency:
 
 jobs:
   release:
-    # Run on a merged, labeled PR, or on any manual dispatch.
+    # Run on manual dispatch.
     if: >
       github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
