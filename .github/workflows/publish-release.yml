@@ -1,0 +1,44 @@
+name: Create and Publish New Release
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Compute the next version but do not create the release"
+        type: boolean
+        default: true
+
+permissions:
+  contents: write # gives access to apply the tag
+  actions: write # permission to run the workflow for publish
+
+concurrency:
+  group: release-publish
+  cancel-in-progress: false   # queue merges; every labeled merge should publish
+
+jobs:
+  release:
+    # Run on manual dispatch.
+    if: >
+      github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: $/.github/actions/setup-uv
+      - uses: $/.github/actions/checkout
+      - name: Compute and publish prerelease
+        id: publish
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Merged-PR runs always publish; manual runs honor the dispatch toggle.
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: |
+          # Latest release in the repo; the bump script computes the next one.
+          version=$(uv run --script .github/scripts/publish_prerelease.py bump-from "gh release list --json name --jq '.[].name' --release")
+          echo "Next Version: $version"
+
+          if [ "$DRY_RUN" = "true" ]; then
+            echo "DRY RUN — Next Version would be: $version"
+          else
+            gh release create "$version" --generate-notes --title "$version"
+            gh workflow run publish.yml --ref "$version"
+          fi
