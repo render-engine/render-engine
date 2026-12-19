@@ -23,18 +23,18 @@ jobs:
       - uses: $/.github/actions/checkout
       - uses: hynek/build-and-inspect-python-package@67230f7b8410ae0052b39c1efc89d89fff43ff10 # v3.0.2
 
-    validate-sbom:
-        name: Validate SBOM
-        needs: build-and-inspect-package
-        runs-on: ubuntu-latest
-        steps:
-          - name: Download artifact
-            uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-            with:
-              path: dist
-              name: Packages
-          - name: Validate SBOM
-            run: uvx --from 'python-sbom[validate]>=0.5.0' python-sbom validate dist/
+  validate-sbom:
+    name: Validate SBOM
+    needs: build-and-inspect-package
+    runs-on: ubuntu-lates
+    steps:
+      - name: Download artifact
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          path: dist
+          name: Packages
+      - name: Validate SBOM
+        run: uvx --from 'python-sbom[validate]>=0.5.0' python-sbom validate dist/
 
   publish-pypi:
     needs: validate-sbom
