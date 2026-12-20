@@ -33,6 +33,7 @@ jobs:
         with:
           path: dist
           name: Packages
+      - uses: $/.github/actions/setup-uv
       - name: Validate SBOM
         run: uvx --from 'python-sbom[validate]>=0.5.0' python-sbom validate dist/
 
