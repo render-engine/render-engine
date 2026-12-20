@@ -51,7 +51,7 @@ content_manager_extras: dict[str, Any]: Configuration options to send to the `Co
 slug_only_url: bool | None = None: See section "Slug only URLs" below for details
 ```
 
-### Slug only URLs
+## Slug only URLs
 
 When the `slug_only_url` attribute is set all entries in the collection will render with slug only URLs
 
@@ -75,7 +75,6 @@ Possible values for `slug_only_url`:
 | `True`           | Create a slug only URL with a redirect page |
 | `False`          | Do not create a slug only URL.              |
 | `None` (default) | Inherit behavior from the `Site` object.    |
-
 
 ## Attributes
 

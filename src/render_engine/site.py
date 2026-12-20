@@ -391,7 +391,7 @@ class Site:
         if not entry.slug_only_url:
             return
         slug = getattr(entry, "slug", entry._slug)
-        path = path.rstrip("/") + "/" if path else ""  # Ensure only a single slash is at the end. 
+        path = path.rstrip("/") + "/" if path else ""  # Ensure only a single slash is at the end.
         redirector = RedirectPage(redirect_url=f"/{path}{slug}", path_name=entry.path_name)
         redirector.routes = entry.routes
         redirector.site = self

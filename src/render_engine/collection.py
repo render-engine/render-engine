@@ -309,10 +309,10 @@ class Collection(BaseObject):
             self.site: Site = cast(Site, self.site)
             entry.site = self.site
             if (
-                    not isinstance(entry, RSSFeed) and 
-                    entry.slug_only_url is None and 
-                    (not isinstance(entry, Archive) or not entry.is_index)
-                ):
+                not isinstance(entry, RSSFeed)
+                and entry.slug_only_url is None
+                and (not isinstance(entry, Archive) or not entry.is_index)
+            ):
                 entry.slug_only_url = self.slug_only_url
             self.site.handle_slug_only_url(entry, getattr(self, "slug", self._slug))
             entry.render(self.site.theme_manager)
