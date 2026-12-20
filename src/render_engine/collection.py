@@ -228,7 +228,7 @@ class Collection(BaseObject):
                 routes=self.routes,
                 archive_index=index,
                 plugin_manager=getattr(self, "plugin_manager", None),
-                is_index=not index,
+                is_index=index == 0,
             )
 
     @property
@@ -263,7 +263,6 @@ class Collection(BaseObject):
 
         if getattr(self, "has_archive", False):
             for archive in self.archives:
-                yield archive
                 if archive.is_index:
                     # In order to avoid collision with parallel processing we need to do a copy.
                     # A deepcopy is not necessary because we only care about not overwriting the
@@ -271,6 +270,7 @@ class Collection(BaseObject):
                     index = copy.copy(archive)
                     index.slug = "index"
                     yield index
+                yield archive
 
         if feed := getattr(self, "feed", None):
             yield feed
@@ -308,6 +308,13 @@ class Collection(BaseObject):
             self: Collection = cast(Collection, self)
             self.site: Site = cast(Site, self.site)
             entry.site = self.site
+            if (
+                not isinstance(entry, RSSFeed)
+                and entry.slug_only_url is None
+                and (not isinstance(entry, Archive) or not entry.is_index)
+            ):
+                entry.slug_only_url = self.slug_only_url
+            self.site.handle_slug_only_url(entry, getattr(self, "slug", self._slug))
             entry.render(self.site.theme_manager)
         except Exception as e:
             e.add_note(f"Exception raised when processing {entry._slug!r}")

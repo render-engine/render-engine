@@ -40,6 +40,7 @@ class Archive(BasePage):
         is_index: bool = False,
         plugin_manager: PluginManager | None = None,
         template: str | Template | None = "archive.html",
+        slug_only_url: bool | None = None,
     ) -> None:
         super().__init__()
         self.slug = title
@@ -54,3 +55,4 @@ class Archive(BasePage):
         self.routes = routes
         self.template = template
         self.template_vars = template_vars
+        self.slug_only_url = slug_only_url

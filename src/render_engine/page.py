@@ -41,6 +41,7 @@ class BasePage(BaseObject):
     _reference: str = "_slug"
     no_prerender: bool = False
     collection: dict | None = None
+    slug_only_url: bool | None = None
 
     @property
     def _content(self) -> Any:
@@ -70,7 +71,7 @@ class BasePage(BaseObject):
         if (route := self.routes[0]) == "./":
             return f"/{self.path_name}"
         else:
-            return f"/{route}/{self.path_name}"
+            return f"/{route}" if self.slug_only_url else f"/{route}/{self.path_name}"
 
     def _render_from_template(self, template: Template, **kwargs) -> str:
         """
