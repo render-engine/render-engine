@@ -241,6 +241,16 @@ def test_collection_propagates_slug_only_urls(site: Site):
                 assert Path(site.output_path, f"{slug}.html").exists()
                 assert Path(site.output_path, coll_slug, slug, "index.html").exists()
 
+def test_collection_overrides_site_on_slug_only_url(site):
+    site.slug_only_url = True
+    
+    @site.collection
+    class TestCollection(Collection):
+        slug_only_url = False
+
+    assert site.slug_only_url is True
+    assert site.route_list["testcollection"].slug_only_url is False
+
 
 def test_url_for_Collection_in_site(site: Site, tmp_path: Path):
     """
