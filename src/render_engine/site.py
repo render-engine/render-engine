@@ -17,7 +17,7 @@ from ._base_object import BaseObject
 from .collection import Collection
 from .data_object import DataObject
 from .engine import engine
-from .page import Page, RedirectPage
+from .page import BasePage, Page, RedirectPage
 from .plugins import PluginHookNames, PluginManager, handle_plugin_registration
 from .site_map import SiteMap
 from .themes import Theme, ThemeManager
@@ -264,6 +264,8 @@ class Site:
         for plugin in getattr(_Collection, "ignore_plugins", []):
             _Collection.plugin_manager.unregister_plugin(plugin)
 
+        if _Collection.slug_only_url is None:
+            _Collection.slug_only_url = self.slug_only_urls
         self.route_list[_Collection._slug] = _Collection
         return _Collection
 
@@ -377,7 +379,7 @@ class Site:
     def template_path(self, template_path: str) -> None:
         self.theme_manager.add_loader(0, FileSystemLoader(template_path))
 
-    def handle_slug_only_url(self, entry: Page | Collection):
+    def handle_slug_only_url(self, entry: BasePage | Collection, path: str = ""):
         """
         Handle automatic generation of redirect pages for all routes of an entry to "/{slug}/"
 
@@ -389,11 +391,12 @@ class Site:
         if not entry.slug_only_url:
             return
         slug = getattr(entry, "slug", entry._slug)
-        redirector = RedirectPage(redirect_url=f"/{slug}", path_name=entry.path_name)
+        path = path.rstrip("/") + "/" if path else ""  # Ensure only a single slash is at the end. 
+        redirector = RedirectPage(redirect_url=f"/{path}{slug}", path_name=entry.path_name)
         redirector.routes = entry.routes
         redirector.site = self
         redirector.render(self.theme_manager)
-        entry.routes = [f"./{slug}"]
+        entry.routes = [f"./{path}{slug}"]
         try:
             # If someone set the path_name and overrode the property we need to do this.
             entry.path_name = "index.html"  # type: ignore
