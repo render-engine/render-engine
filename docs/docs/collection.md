@@ -48,7 +48,34 @@ template: str | None
 archive_template str | None: The template to use for the archive pages.
 ContentManager: type[ContentManager] | None = FileContentManager: The `ContentManager` to use.
 content_manager_extras: dict[str, Any]: Configuration options to send to the `ContentManager` during instantiation.
+slug_only_url: bool | None = None: See section "Slug only URLs" below for details
 ```
+
+### Slug only URLs
+
+When the `slug_only_url` attribute is set all entries in the collection will render with slug only URLs
+
+```python
+class CustomCollection(Collection):
+    content_path = 'path/to/content'
+    slug_only_url = True
+```
+
+The above `CustomCollection` will render all pages at `/customcollection/<page>/index.html` and a [RedirectPage]
+will render at `customcollection/<page>.html` that will point the browser to the actual page. This includes all pages
+that are part of the `Collection` with the following exceptions:
+
+- The index `Archive` (renders at `/customcollection/index.html` and `/customcollection/customcollection.html`)
+- Any `RSSFeed` member of the collection.
+
+Possible values for `slug_only_url`:
+
+| Value            | Meaning                                     |
+| ---------------- | ------------------------------------------- |
+| `True`           | Create a slug only URL with a redirect page |
+| `False`          | Do not create a slug only URL.              |
+| `None` (default) | Inherit behavior from the `Site` object.    |
+
 
 ## Attributes
 
@@ -116,4 +143,5 @@ For more information, see [Collection Archives].
 [archive]: archive.md
 [collection archives]: archive.md
 [page]: page.md
-[parser]: parsers.md?id=basepageparser
+[parser]: parsers.md#basepageparser
+[RedirectPage]: page.md#redirectpage

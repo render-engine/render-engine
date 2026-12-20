@@ -63,7 +63,7 @@ The `Site` constructor takes the following keyword arguments:
 | `plugin_settings`      | `dict`       | Dictionary caontaining plugin settings.                                                  |
 | `render_html_site_map` | `bool`       | When True render the site map as an HTML file. Default: False.                           |
 | `render_xml_site_map`  | `bool`       | When True render the site map as an XML file. Default: False.                            |
-| `slug_only_urls`       | `bool`       | Default value for Page objects rendering slub only URLS. Default: False                  |
+| `slug_only_urls`       | `bool`       | Default value for Page and Collection objects rendering slug only URLS. Default: False                  |
 | `site_vars`            | `dict`       | The site_vars dictionary containing data to be passed to all templates during rendering. |
 | `static_include_patterns` | `set[str] \| None` | Glob patterns a static file must match to be included. Default: `None` (no filtering). |
 | `static_exclude_patterns` | `set[str] \| None` | Glob patterns that exclude a static file even if it matched an include pattern. Default: `None`. |
