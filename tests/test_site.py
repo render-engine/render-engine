@@ -9,7 +9,9 @@ import toml
 from jinja2 import DictLoader, Environment, FileSystemLoader
 
 from render_engine import DataObject
+from render_engine.archive import Archive
 from render_engine.collection import Collection
+from render_engine.feeds import RSSFeed
 from render_engine.page import Page
 from render_engine.plugins import SiteSpecs
 from render_engine.site import Site
@@ -175,7 +177,7 @@ def site_with_collection(tmp_path_factory: pytest.TempPathFactory):
         items_per_page = 1
 
     _site.render()
-    return _site
+    yield _site
 
 
 def test_collection_archives_generates_by_items_per_page(site_with_collection: Site):
@@ -197,6 +199,47 @@ def test_collection_archive_pages_in_route_list(site_with_collection: Site):
 
     for page in site_with_collection.route_list["custompagescollection"].archives:
         assert Path(site_with_collection.output_path / page.path_name).exists()
+
+
+def test_collection_propagates_slug_only_urls(site: Site):
+    """Validate that slug_only_url propagates from Site --> Collection"""
+    site.slug_only_urls = True
+
+    class CustomCollectionPages1(Page):
+        content = "test"
+
+    class CustomCollectionPages2(Page):
+        content = "test"
+
+    @site.collection
+    class CustomPagesCollection(Collection):
+        has_archive = True
+        pages = [CustomCollectionPages1(), CustomCollectionPages2()]
+        items_per_page = 1
+
+    assert CustomPagesCollection.slug_only_url is True
+    site.render()
+    coll_slug = CustomPagesCollection.slug
+    collection: Collection = site.route_list[coll_slug]
+    for entry in collection.all_content:
+        slug = getattr(entry, "slug", entry._slug)
+        match entry:
+            case RSSFeed():
+                # RSSFeed should ignore the slug_only_url
+                assert Path(site.output_path, entry.path_name).exists()
+            case Archive():
+                if entry.is_index:
+                    # Archive index should create both `index.html` and `{collection.slug}.html`
+                    assert Path(site.output_path, "index.html").exists()
+                    assert Path(site.output_path, f"{coll_slug}.html").exists()
+                else:
+                    # Archive that isn't an index should create `slug.html` and `slug/index.html`
+                    assert Path(site.output_path, f"{slug}.html").exists()
+                    assert Path(site.output_path, coll_slug, slug, "index.html").exists()
+            case _:
+                # Anything else should create `slug.html` and `slug/index.html`
+                assert Path(site.output_path, f"{slug}.html").exists()
+                assert Path(site.output_path, coll_slug, slug, "index.html").exists()
 
 
 def test_url_for_Collection_in_site(site: Site, tmp_path: Path):
