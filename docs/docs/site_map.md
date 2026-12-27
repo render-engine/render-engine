@@ -28,13 +28,12 @@ To search the `SiteMap` use the `find` method.
 - `collection`: Limit the search to a single `Collection`. Defaults to `None`.
 - `full_search`: Search all `Page` and `Collection` objects. Defaults to `False`.
 
-Notes:
-
-1. If `collection` is set the search will be limited to that `Collection` object regardless of whether
-`full_search` is set.
-2. If `full_search` is set it will return the first match found. If you have 3 pages with the same `slug`,
-1 not in a `Collection` and 2 others in different `Collection` objects, the first one defined will be the
-one found.
+> **_NOTES:_**
+>
+> 1. If `collection` is set the search will be limited to that `Collection` object regardless of whether `full_search`
+>     is set.
+> 2. If `full_search` is set it will return the first match found. If you have 3 pages with the same `slug`, 1 not in a
+>     `Collection` and 2 others in different `Collection` objects, the first one defined will be the one found.
 
 ## Generating an HTML site map
 
@@ -108,14 +107,13 @@ def add_static_files(
   `exclude_dirs`, forcing inclusion for matching subdirectories even if a
   parent directory was excluded. Defaults to `None`, meaning no override.
 
-Note: `SiteMap.update()` will automatically call `add_static_files` for you
-if the `SiteMap` has `static_paths` set and `include_static_in_site_map` is
-`True`, using `Site.static_include_patterns`, `Site.static_exclude_patterns`,
-`Site.static_exclude_dirs`, and `Site.static_include_dirs` — so in most cases
-you won't need to call this directly, or configure filtering anywhere except
-on your `Site` object. Setting `include_static_in_site_map=False` on `Site`
-excludes static files from the site map entirely, without affecting whether
-they are copied to the output directory. For example:
+> **_NOTE:_**
+> `SiteMap.update()` will automatically call `add_static_files` for you if the `SiteMap` has `static_paths` set and
+> `include_static_in_site_map` is `True`, using `Site.static_include_patterns`, `Site.static_exclude_patterns`,
+> `Site.static_exclude_dirs`, and `Site.static_include_dirs` — so in most cases you won't need to call this directly, or
+> configure filtering anywhere except on your `Site` object. Setting `include_static_in_site_map=False` on `Site`
+> excludes static files from the site map entirely, without affecting whether they are copied to the output directory.
+> For example:
 
 ```python
 site = Site(

@@ -111,9 +111,10 @@ class MyPage(Page):
     plugins = [(MyPlugin, {'settings': 'override'})]
 ```
 
-**Note**: Registering a plugin with settings will merge the default settings with the overridden settings. If you
-register a plugin that has default settings of `{'setting1': 'a'}` with settings `{'setting2': 'b'}` the
-settings sent to the plugin will be `{'setting1': 'a', 'setting2': 'b'}`.
+> **_NOTE:_**
+> Registering a plugin with settings will merge the default settings with the overridden settings. If you register a
+> plugin that has default settings of `{'setting1': 'a'}` with settings `{'setting2': 'b'}` the settings sent to the
+> plugin will be `{'setting1': 'a', 'setting2': 'b'}`.
 
 ### Implementing a plugin
 

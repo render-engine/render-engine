@@ -63,8 +63,8 @@ prior to committing the entry to the datastore.
 - `content: str`: The initial content for the new entry.
 - `metadata: dict`: The metadata for the new entry.
 
-!!! Note
-    Not every `ContentManager` actually needs all the arguments that are passed.
+> **_NOTE:_**
+> Not every `ContentManager` actually needs all the arguments that are passed.
 
 ### `find_entry`
 

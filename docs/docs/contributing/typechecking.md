@@ -29,7 +29,8 @@ Or run ty directly with uv:
 uv run --dev ty check src
 ```
 
-Note: Currently, ty checking does not fail the build due to existing issues that are being resolved incrementally.
+> **_NOTE:_**
+> Currently, ty checking does not fail the build due to existing issues that are being resolved incrementally.
 
 ## Type Hint Ordering Policy
 

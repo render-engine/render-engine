@@ -66,7 +66,8 @@ just ruff
 just lint-md
 ```
 
-**NOTE** running the markdown lint requires [bun].
+> **_NOTE:_**
+> Running the markdown lint requires [bun].
 
 #### Using uvx for linting and formatting
 

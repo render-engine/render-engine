@@ -50,7 +50,8 @@ alias: Bruce Banner
 I'm a scientist. I'm also a superhero.
 ```
 
-> ***NOTE***: For more information on how to build pages, see [Creating a Page][Creating a Page].
+> **_NOTE:_**
+> For more information on how to build pages, see [Creating a Page][Creating a Page].
 
 The collection would have all the information to parse all its pages the same. These could be attributes like
 the `template` or the `Parser` that is used to parse each page in the collection. The individual page

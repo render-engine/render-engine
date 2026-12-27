@@ -12,9 +12,9 @@ With [uv][uv], which reads the dependencies from `pyproject.toml`:
 uv sync
 ```
 
-> [!NOTE]
-> `uv sync` creates a virtual environment in `.venv` and installs everything into it, but doesn't
-> activate it. You don't need to: `uv run` always uses the project's `.venv`.
+> **_NOTE:_**
+> `uv sync` creates a virtual environment in `.venv` and installs everything into it, but doesn't activate it.
+> You don't need to: `uv run` always uses the project's `.venv`.
 
 With pip, create a virtual environment and install the packages:
 
@@ -24,12 +24,12 @@ source .venv/bin/activate
 pip install render-engine{{ " render-engine-cli" if include_cli else "" }}
 ```
 
-> [!NOTE]
-> On Windows, activate the virtual environment with `.venv\Scripts\activate` instead.
+> **_NOTE:_**
+>On Windows, activate the virtual environment with `.venv\Scripts\activate` instead.
 
-> [!NOTE]
-> The commands below use `uv run`. If you're using pip, run them without the `uv run` prefix,
-> with your virtual environment activated.
+> **_NOTE:_**
+> The commands below use `uv run`. If you're using pip, run them without the `uv run` prefix, with
+> your virtual environment activated.
 
 ## Build and preview your site
 
@@ -47,9 +47,9 @@ Build your site and serve it at `http://localhost:8000` (the console shows the l
 uv run render-engine serve
 ```
 
-> [!NOTE]
-> Add `--reload` to rebuild the site every time you change something in `content/` or
-> `templates/`, and `--clean` to remove the previous output before building.
+> **_NOTE:_**
+> Add `--reload` to rebuild the site every time you change something in `content/` or `templates/`,
+> and `--clean` to remove the previous output before building.
 
 To create a new page or blog post, run:
 

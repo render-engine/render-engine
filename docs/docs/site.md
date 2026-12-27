@@ -18,10 +18,10 @@ The site stores your pages and collections to be rendered.
 | `render_xml_site_map`  | `bool`   | When True render the site map as an XML file. Default: False.  |
 | `slug_only_urls`       | `bool`   | default value for pages for [`slug_only_url`]                  |
 
-> !!! Note
-    These attributes can be set as class level attributes when subclassing `Site`, as parameters during instantiation,
-    or updated as attributes later on. If they are set as class level attributes those values will be used during
-    instantiation regardless of what is sent to the constructor.
+> **_NOTE:_**
+> These attributes can be set as class level attributes when subclassing `Site`, as parameters during instantiation, or
+> updated as attributes later on. If they are set as class level attributes those values will be used during
+> instantiation regardless of what is sent to the constructor.
 
 ## Functions
 
@@ -157,14 +157,12 @@ Render should be called after all pages and collections have been added to the s
 You can choose to call it manually in your file or
 use the CLI command [`render-engine build`]
 
-> !!! Note
-  `Site.render` will accumulate all exceptions raised during the rendering of its entries.
-  When it has completed it will output the list of entries that raised exceptions and
-  output the back traces to a log file in the site's `output_path`. If `raise_on_error`
-  is `True` it will raise an exception upon completion. If `print_errors` is `True`
-  the log of the back traces will be outputted to `sys.stderr` in addition to the log file.
-  When running in CI it is recommended to set both of these parameters to `True` when
-  initializing your `Site` object.
+> **_NOTE:_**
+> `Site.render` will accumulate all exceptions raised during the rendering of its entries. When it has completed it will
+> output the list of entries that raised exceptions and output the back traces to a log file in the site's
+> `output_path`. If `raise_on_error` is `True` it will raise an exception upon completion. If `print_errors` is `True`
+> the log of the back traces will be outputted to `sys.stderr` in addition to the log file. When running in CI it is
+> recommended to set both of these parameters to `True` when initializing your `Site` object.
 
 [`render-engine build`]: cli.md?id=build
 [`site.collection`]: site.md?id=collection

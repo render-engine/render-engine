@@ -83,7 +83,7 @@ on:
 
 This workflow will run for all changes except those in the `docs/` directory, Markdown files, or text files.
 
-> **NOTE**
+> **_NOTE:_**
 > You cannot use both `paths` and `paths-ignore` in the same workflow. Choose the approach that makes your intent
 > clearer.
 

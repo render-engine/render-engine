@@ -57,8 +57,7 @@ collection. By default, this is the title of the collection, but you can set
 this to any string, or leave it to the user to set.
 
 `include_suffixes: list[str]`: List of extensions that will be used to filter
-a file-based content-path. **NOTE**: This is only used if `iter_content_path`
-is not overridden.
+a file-based content-path. **_NOTE:_** This is only used if `iter_content_path` is not overridden.
 
 `PageParser: Type[BasePageParser]`: [PageParser][pageparser-ref] that is used
 by the generated `Page` Objects.

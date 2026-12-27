@@ -79,7 +79,6 @@ Default Themes Templates pages:
 
 - page.html
 
-> **Note:**
-> The default theme is extremely bare-bones and is only there in case you don't have
-> a theme registered. It is recommended to register a theme or provide your own
-> templates.
+> **_NOTE:_**
+> The default theme is extremely bare-bones and is only there in case you don't have a theme registered. It is
+> recommended to register a theme or provide your own templates.

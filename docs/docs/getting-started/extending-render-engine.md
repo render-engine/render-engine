@@ -34,8 +34,8 @@ your own to pull your content from a database, JSON file, or something else.
 For more information on writing and using plugins, check out the
 [Content Managers page].
 
-> **Note:** To find some of our favorite themes and plugins checkout out
-> [The Render Engine Awesome List]
+> **_NOTE:_**
+> To find some of our favorite themes and plugins checkout out [The Render Engine Awesome List]
 
 ## Continue to [Building your Site]
 
