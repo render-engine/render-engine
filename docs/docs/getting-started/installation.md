@@ -34,9 +34,9 @@ Choose **one** of the options below. The new folder is named after your site tit
     uv sync
     ```
 
-> **_NOTE:_**
-> `uv sync` creates a virtual environment in `.venv` and installs everything into it, but doesn't activate it.
-> You don't need to: `uv run` always uses the project's `.venv`.
+!!! Note
+    `uv sync` creates a virtual environment in `.venv` and installs everything into it, but doesn't activate it.
+    You don't need to: `uv run` always uses the project's `.venv`.
 
 ### With `pip`
 
@@ -87,17 +87,19 @@ with your virtual environment activated.
 Build your site and serve it at `http://localhost:8000` (the console shows the link):
 
 ```bash
-uv run render-engine serve
+uv run render-engine serve # uv
+render-engine serve # pip
 ```
 
-> **_NOTE:_**
-> Add `--reload` to rebuild the site every time you change something in `content/` or `templates/`, and `--clean`
-> to remove the previous output before building.
+!!! Note
+    Add `--reload` to rebuild the site every time you change something in `content/` or `templates/`, and `--clean`
+    to remove the previous output before building.
 
 To only build the site, without serving it:
 
 ```bash
-uv run render-engine build
+uv run render-engine build # uv
+render-engine build # pip
 ```
 
 ### Without the CLI
@@ -105,13 +107,15 @@ uv run render-engine build
 You can also build the site by running your app file:
 
 ```bash
-uv run python app.py
+uv run python app.py # uv
+python app.py # pip
 ```
 
 To preview it, serve the output folder and open `http://localhost:8000` in your browser:
 
 ```bash
-uv run python -m http.server --bind 127.0.0.1 -d output
+uv run python -m http.server --bind 127.0.0.1 -d output # uv
+python -m http.server --bind 127.0.0.1 -d output # pip
 ```
 
 There's no automatic rebuilding here: run the build command again after each change.

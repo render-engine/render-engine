@@ -18,6 +18,8 @@ site and how to add pages and collections to your site.
 
 ### [Creating a Collection]
 
+### [Extending Render Engine]
+
 ### [Building your Site]
 
 ---
@@ -29,3 +31,4 @@ site and how to add pages and collections to your site.
 [creating a page]: creating-a-page.md
 [installation and creating an app]: installation.md
 [simple site layout]: layout.md
+[extending render engine]: extending-render-engine.md

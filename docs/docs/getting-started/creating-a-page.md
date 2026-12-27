@@ -1,72 +1,64 @@
 ---
 title: "Creating a Page"
-description: >
-  Guide to creating and configuring `Page` objects in Render Engine, including setting attributes, handling content,
-  and using `Parser` for content files.
-date: August 22, 2024
+description: "Learn how to add a page to your Render Engine site, with content from app.py or from a file, and how to use your own template."
+date: December 27, 2026
 tags: ["pages", "jinja2", "content-management", "render-engine"]
 ---
 
-`Page` objects represent a single webpage on your site. They are rendered using the site's `page` decorator. You
-can pass any attributes into the `Page` class that you want to be available in your template. There are also
-some special variables that are used by Render Engine.
+A `Page` is a single webpage on your site, such as your home page or an "About" page. In this chapter you'll add an
+"About" page to the site from [Simple Site Layout].
 
-The most important attributes are `template`, `content` or `content_path` and the Page's `Parser`. These
-attributes tell the `Page` object how to render the output. That said, they are optional and render_engine will
-try to build the page without them.
+## Add a page
+
+Your `app.py` already has one page, the home page:
 
 ```python
-# app.py
-from render_engine import Site, Page
-
-app = Site()
-
 @app.page
 class Index(Page):
-  title="Welcome to my Page!"
-  template="index.html"
+    template = "index.html"
 ```
 
-## Page Attributes
-
-Because the template is rendered with [Jinja2], you can use any Jinja2 syntax in the template file. For example,
-you can use the `title` variable in the template like this:
-
-```html
-# templates/index.html
-
-<h1>{{title}}</h1>
-
-```
-
-There are plenty of variables that are also inherited from the site as well
-
-## Pages with Content
-
-If you have some content that you want to use on your page, you can define it in the `content` attribute. This is
-useful for small pages that don't need a lot of content.
+To add another one, write a new class below it:
 
 ```python
-
 @app.page
 class About(Page):
-  title="About Me"
-  template="about.html"
-  content="""
-  I am a person who likes to write about things.
-  """
-
+    title = "About Me"
+    slug = "about"
+    template = "page.html"
+    content = "I am a person who likes to write about things."
 ```
 
-### Pages with Content Files
+- `@app.page` adds the page to your site.
+- `title` is the title shown on the page. If you leave it out, it's the name of the class.
+- `slug` is the name of the built file, here `about.html`. If you leave it out, it's made from the title.
+- `template` is the file in `templates/` that decides how the page looks. `page.html` comes with your new site.
+- `content` is the text of the page.
 
-If you have a lot of content, you can define the content in a file and use the `content_path` attribute to point
-to that file. You'll need to make sure the file type is supported by a [`Parser`][Parser] and that the `Parser`
-is defined in the `Page` class.
+Build and serve your site, then open `http://localhost:8000/about.html`:
 
-```txt
-# content/about.md
+```bash
+uv run render-engine serve
+```
 
+## Add the page to the menu
+
+New pages aren't added to the menu automatically. Add yours to `NAVIGATION` in `app.py`:
+
+```python
+"NAVIGATION": [
+    {"name": "Home", "url": "/"},
+    {"name": "About", "url": "/about.html"},
+    # ...the other links
+],
+```
+
+## Keep the content in a file
+
+For longer pages, it's easier to keep the content in its own file. It can be a Markdown file (`.md`) or an HTML file
+(`.html`). This example uses Markdown. Create `content/about.md`:
+
+```markdown
 ---
 title: About Me
 slug: about
@@ -74,32 +66,126 @@ name: Peter Parker
 alias: Spiderman
 ---
 
-I'm {{name}}. I'm a web developer and I like to write about things.
+I'm a web developer and I like to write about things.
 
-When there's trouble, I'm there to save the day! As your friendly neighborhood
-{{alias}}!
+When there's trouble, I'm there to **save the day**!
 ```
 
-The top section of the file is the metadata for the `Page`. Most Parsers will use this to set the `Page`'s
-attributes. The rest of the file is the content of the page. You can add attributes in the content file or in
-the Page itself.
+The part between the `---` lines holds the attributes of the page. The rest is its content.
+
+Then change the `About` class so it uses the file:
 
 ```python
-# app.py
-
-import render_engine.parsers.markdown import MarkdownPageParser
-
 @app.page
 class About(Page):
-  template="about.html"
-  Parser=MarkdownPageParser
-  content_path="content/about.md"
-
+    template = "page.html"
+    content_path = "content/about.md"
+    Parser = MarkdownPageParser
 ```
+
+`content_path` replaces `content`, and `title` and `slug` now come from the file. If you set an attribute in both
+places, the one in the file is used.
+
+The default parser is for HTML. Because this file is Markdown, the class needs `Parser = MarkdownPageParser`, which turns
+Markdown into HTML. `app.py` already imports it if your site has the example blog. If not, add this line at the top:
+
+```python
+from render_engine.parsers import MarkdownPageParser
+```
+
+!!! Note
+    Without this line, the Markdown isn't converted, even though the file ends in `.md`. Your page would show the `**`
+    around the words. See [Parsers] for more.
+
+### Use an HTML file
+
+An HTML file works the same way, with the attributes between the `---` lines. For example, `content/about.html`:
+
+```html
+---
+title: About Me
+slug: about
+name: Peter Parker
+alias: Spiderman
+---
+
+<p>I'm a web developer and I like to write about things.</p>
+
+<p>When there's trouble, I'm there to <strong>save the day</strong>!</p>
+```
+
+The default parser is for HTML, so you don't need to set a `Parser`:
+
+```python
+@app.page
+class About(Page):
+    template = "page.html"
+    content_path = "content/about.html"
+```
+
+## Use your own template
+
+Templates are written in [Jinja], a template language that mixes HTML with values from your page. You'll mostly use:
+
+- `{{ title }}`: shows the value of a variable
+- `{% extends %}` and `{% block %}`: reuse another template and fill in parts of it
+
+A template can use every attribute from the content file, including ones you made up, such as `name` and `alias`.
+Create `templates/about.html`:
+
+```html
+{% extends "_base.html" %}
+{% block content %}
+<div class="container">
+    <h1>{{ title }}</h1>
+    <p>{{ name }}, also known as {{ alias }}</p>
+    {{ content }}
+</div>
+{% endblock %}
+```
+
+`{% extends "_base.html" %}` adds the header, menu and footer that all your pages share.
+
+Then use it in `app.py`:
+
+```python
+@app.page
+class About(Page):
+    template = "about.html"
+    content_path = "content/about.md"
+    Parser = MarkdownPageParser
+```
+
+!!! Note
+    Variables such as `{{ name }}` work in templates, not in the content file. There, they're shown as plain text.
+
+### Set variables in app.py
+
+If your page has no content file, put your own variables in `template_vars`:
+
+```python
+@app.page
+class About(Page):
+    title = "About Me"
+    slug = "about"
+    template = "about.html"
+    content = "I'm a web developer and I like to write about things."
+    template_vars = {
+        "name": "Peter Parker",
+        "alias": "Spiderman",
+    }
+```
+
+Templates can also use your site variables, such as `{{ SITE_TITLE }}`. See [Templates] for more, including the filters
+Render Engine adds to Jinja.
+
+For all the attributes a page can have, see [Page].
 
 ### Continue to [Creating a Collection]
 
-[Jinja2]: https://palletsprojects.com/p/jinja/
-[Parser]: ../parsers.md
-
 [creating a collection]: creating-a-collection.md
+[jinja]: https://jinja.palletsprojects.com/en/stable/templates/
+[page]: ../page.md
+[parsers]: ../parsers.md
+[simple site layout]: layout.md
+[templates]: ../templates.md

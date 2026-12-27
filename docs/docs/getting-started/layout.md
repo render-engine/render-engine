@@ -1,270 +1,238 @@
 ---
 title: "Simple Site Layout"
-description: "Learn the basic structure of a Render Engine site, including file layout, site configuration, and adding pages and collections."
-date: August 22, 2024
+description: "Learn the basic structure of a Render Engine site: its files and folders, and how app.py puts them together."
+date: December 27, 2026
 tags: ["site", "layout", "render-engine"]
 ---
 
-Render Engine has a very simple site layout. You can see the example site layout below generated via the cli.
+Render Engine has a very simple site layout. This is the site `render-engine init` creates with the default answers.
+If you haven't created your site yet, start with [Installation and Creating an App].
 
-```shell
-python -m render_engine init
+```text
+my-awesome-website
+├── app.py # your site's settings, pages and collections
+├── content # the content of your pages and blog posts
+│   ├── blog
+│   │   └── example_blog_post.md
+│   └── pages
+│       └── example_page.html
+├── pyproject.toml # your site's dependencies and the CLI configuration
+├── README.md # how to build and preview your site
+├── static # CSS, images and other files copied as they are
+│   ├── favicon.png
+│   ├── render-engine-logo.png
+│   └── style.css
+└── templates # how your pages look
+    ├── _base.html
+    ├── archive.html
+    ├── index.html
+    └── page.html
 ```
 
-```bash
-.
-├── app.py # Logic/Configuration for building your site
-├── content
-│  ├── pages # collection of files to build similarly styled pages
-│  │  ├── about.md
-│  │  └── contact.md
-│  └── blogs
-├── static # static files (images, css, javascript)
-│  ├── img.jpg
-│  └── style.css
-└── templates # jinja templates
-   └── index.html
-```
+!!! Note
+    Your site can look a little different. If you chose another app file name, you have that file instead of `app.py`.
+    If you left out the example blog or collection, its folder in `content/` isn't there.
 
-## Building your Site
+## The app file
 
-### Creating your Site
-
-Let's look at the `app.py` file and explore the different components.
+`app.py` defines your whole site:
 
 ```python
-# import Render Engine components
-# import render engine plugins and themes
 from render_engine import (
-    Site,
     Page,
-    Collection
+    Site,
+    Collection,
+    Blog as BaseBlog,
 )
-from render_engine_kjaymiller_theme import kjaymiller
-from render_engine_youtube_embed import YouTubeEmbed
+from render_engine.parsers import MarkdownPageParser
 
-# create Site() as `app` or `site`
-# setting your `output_path` (if not default)
-# and local `static_paths`
-app = Site(
-            output_path = "output",
-            static_paths = {"static"},
-          )
 
-# register plugins and themes
-app.register_plugins(YouTubeEmbed)
-app.register_theme(kjaymiller)
+app = Site()
+app.output_path = "output"
 
-# add any custom settings
-settings = {
-    "SITE_TITLE":"My Cool Website",
-    "SITE_URL":"http://example.com",
-   "NAVIGATION": [{...}, ...]
-   "plugins": "YouTubeEmbed": {...},
-   "theme": {...},
-}
-app.site_vars.update(settings)
+app.site_vars.update(
+    {
+        "SITE_TITLE": "My Awesome Website",
+        "SITE_URL": "https://example.com",
+        "NAVIGATION": [
+            {"name": "Home", "url": "/"},
+            {"name": "Collection Page", "url": "/pages/pages.html"},
+            {"name": "Blog", "url": "/blog/blog.html"},
+        ],
+    }
+)
 
-# Add Routes. Start with single pages and add Collections
+
 @app.page
 class Index(Page):
-    template="index.html"
+    template = "index.html"
+
 
 @app.collection
 class Pages(Collection):
-    content_path="content/pages" # path to files to build similarly styled pages
+    content_path = "content/pages"
+    routes = ["pages"]  # route to Collection page
+    template = "page.html"
+    has_archive = True
+
+
+@app.collection
+class Blog(BaseBlog):
+    content_path = "content/blog"
+    routes = ["blog"]  # route to Blog page
+    Parser = MarkdownPageParser
+    template = "page.html"
 
 
 if __name__ == "__main__":
     app.render()
 ```
 
-### Importing Render Engine Components
+The next sections go through it step by step.
 
-Render Engine uses classes to create most of the objects for the site.
+### The site
 
-You will need to import the `Site` and `Page`/`Collection` classes you'll need `render_engine`.
+`app = Site()` creates your site. Everything else in the file is added to this object. `output_path` is the folder
+where the finished site is written.
 
-```python
-# app.py
+If you rename `app.py` or the `app` variable, update `pyproject.toml` to match. See [Check the configuration].
 
-from render_engine import Site, Page, Collection
-```
+### Site variables
 
-### Importing parsers needed to generate html
+`site_vars` are values you can use in all your templates. `SITE_TITLE` and `SITE_URL` are built in, and you can add
+your own. `NAVIGATION` is one of those: `templates/_base.html` uses it to build the menu.
 
-Render Engine uses parsers to convert content into html. There are two built-in parsers:
-([BasePageParser][base-parser] and [MarkdownPageParser][markdown-parser]) or create your own.
-
-Custom parsers can be imported and set in the `Parsers` attribute of the `Page` or `Collection` class.
+For example, add a variable to the dictionary in `app.site_vars.update()`:
 
 ```python
-# app.py
-from render_engine_rss import RSSCollection, RSSFeedPageParser
+"AUTHOR": "Peter Parker",
 ```
 
-!!! IMPORTANT
-    Some custom parsers will only work with [custom collections][custom-collections].
-    Please refer to the parser's documentation for more information.****
-
-### Render Engine plugins and themes
-
-Plugins and themes are not required but can be used to quickly get your site's style and functionality up and running quickly.
-
-To use custom plugins and themes, you will need to import the parsers you want to use.
-
-```python
-from render_engine_kjaymiller_theme import kjaymiller
-from render_engine_youtube_embed import YouTubeEmbed
-```
-
-Then you'll need to register the plugins and themes you want to use.
-
-```python
-app.register_plugins(YouTubeEmbed)
-app.register_theme(kjaymiller)
-```
-
-!!! IMPORTANT
-    You can register multiple themes but be careful of the order as theme files are looked up in
-    REVERSE order they are added (LIFO - Last in, First out)
-
-```python
-from render_engine_kjaymiller_theme import kjaymiller
-from render_engine_icon_packs import icon_packs
-
-...
-
-app.register_themes([kjaymiller, icon_packs])
-```
-
-### Adding custom site_vars
-
-Render Engine has a few built-in site variables (`site_vars`) that can be used to customize your site.
-You can also add your own custom settings.
-
-```python
-#app.py
-
-app = Site()
-app.site_vars.update(
-  {
-   "SITE_TITLE":"My Cool Website",
-  }
-)
-```
-
-### Adding Pages and Collections
-
-The page that is created there will generate a file called `index.html` in the output directory.
-That name comes from the class name but can be defined either in the class itself (using the `slug`
-attribute) or in a markdown file (defined with the `content_path` attribute).
-
-The `template` variable is the name of the template file that will be used to render the page.
-The `title` variable will be passed to the template as `title`.
-
-The default template engine is [jinja2][jinja2-docs].
-This means you can use jinja2 syntax in your templates.
-
-```jinja2
-# templates/index.html
-<h1>{{title}}</h1>
-```
-
-would render as:
+and use it in any template:
 
 ```html
-# output/index.html
-
-<h1>Welcome to my Page!</h1>
+<p>Written by {{ AUTHOR }}</p>
 ```
 
-### Adding attributes from a file
+### Pages
 
-Render Engine can also add attributes to your page from a markdown file. This is useful if you want
-to add a lot of content to your page. To do this, Render Engine uses [frontmatter][python-frontmatter]
-to parse the attributes at the top of the markdown file.
+A `Page` is a single webpage. `@app.page` adds it to your site. The `Index` page uses the template
+`templates/index.html` and becomes `output/index.html`, your home page.
+
+The name of the built file comes from the page's `slug`. If there's no `slug`, Render Engine uses the `title`, and
+then the name of the class.
+
+!!! Note
+    If you give your home page a `title`, also set `slug = "index"`. Otherwise a page with the title "Welcome" is built
+    as `welcome.html`, and your site has no home page.
+
+Learn more in [Creating a Page].
+
+### Collections
+
+A `Collection` is a group of pages that share the same settings. `@app.collection` adds it to your site, and every
+file in its `content_path` becomes a page:
+
+- `content_path`: the folder with the content files
+- `routes`: the folder in `output/` where the pages are written
+- `template`: the template used for each page
+- `has_archive`: also creates a page that lists everything in the collection
+- `Parser`: how the content is read. Without it, the content has to be HTML
+
+The two example collections show the difference:
+
+| Collection | Example file | `Parser` in `app.py` |
+| --- | --- | --- |
+| `Pages` | `example_page.html` | Not set. The default parser is for HTML and keeps the content as it is. |
+| `Blog` | `example_blog_post.md` | `Parser = MarkdownPageParser`, which turns Markdown into HTML. |
+
+!!! Note
+    Markdown is never converted automatically, not even in `.md` files. To use Markdown in a page or a collection,
+    add `Parser = MarkdownPageParser` to its class in `app.py`.
+
+Every collection also gets an RSS feed.
+
+`Blog` is a built-in collection made for posts. It has an archive page by default and shows the newest posts first.
+It's imported as `BaseBlog` so that your own class can be called `Blog`.
+
+!!! Note
+    Keep the `routes` setting. Without it, the archive page is written to `output/index.html` and replaces your home page.
+
+Learn more in [Creating a Collection].
+
+## Content
+
+Content files can be HTML (`.html`) or Markdown (`.md`). Markdown only works if the `Page` or `Collection` that uses the
+file has `Parser = MarkdownPageParser`. In your new site, that's `Blog` but not `Pages`. If you want to write Markdown in
+`content/pages`, add the parser to `Pages` first. Your HTML files will still work.
+
+Each file has two parts: attributes between the `---` lines, and the content below them. This is a shorter version of
+`content/blog/example_blog_post.md`:
 
 ```markdown
-# content/index.md
 ---
-title: Welcome to my Page!
-template: index.html
+title: "This is a Sample Blog Post"
+slug: "example-blog-post"
+date: 2023-01-01T00:00:00Z
 ---
 
-I'm happy that you are here!
+This page was written in markdown and parsed using the `MarkdownPageParser`.
 ```
 
-In order to use this, you must set the `content_path` attribute to the path of the markdown file.
+To add a page or a post, create a new file in the right folder, or use the CLI:
 
-```python
-@mysite.render_page()
-class Index(Page):
-  content_path="content/index.md"
+```bash
+uv run render-engine new-entry --filename my-new-post.md --title "My new post" --include-date
 ```
 
-The end result is the same as the previous example. If we want to get the content of the markdown
-file, we can pass the `content` attribute to the jinja2 template.
+This creates the file in your default collection and opens it in the editor set in your `EDITOR` environment variable.
+`--include-date` adds today's date, which blog posts need for sorting. Use `--collection` to pick a different
+collection.
 
-```jinja2
-# templates/index.html
+## Templates
 
-<h1>{{title}}</h1>
-{{content}}
-```
+Templates decide how your pages look. They use [Jinja], so you can use variables such as `{{ title }}` and
+`{{ content }}` in them:
 
-The markdown in `content` will converted to html and rendered in the template.
+- `_base.html`: the parts every page shares, such as the header, menu and footer
+- `index.html`: your home page
+- `page.html`: a single page or blog post
+- `archive.html`: the list of pages in a collection
 
-```html
-<h1>Welcome to my Page!</h1>
-<p>I'm happy that you are here!</p>
-```
+Learn more in [Templates].
 
-#### Creating a Collection
+## Static files
 
-Collections are a group of pages that are rendered using the same template and (some) attributes.
-They are created using the `Collection` class and the `render_collection` decorator.
+Everything in `static/` is copied to `output/static/` without changes. Use it for CSS, images and JavaScript, and link
+to the files with `/static/`, for example `/static/style.css`.
 
-```python
-# app.py
+## The built site
 
-@mysite.render_collection()
-class Blog(Collection):
-  template="blog.html"
-  content_path="content/blog"
-```
+When you build your site, Render Engine writes it to `output/`:
 
-The `content_path` attribute is the path to the folder that contains the markdown files for the
-collection. Every markdown page will be converted into a `Page` object. The `template` attribute is
-the name of the template that will be used to render each page in the collection.
+| Source | Built page |
+| --- | --- |
+| `Index` in `app.py` | `output/index.html` |
+| `content/pages/example_page.html` | `output/pages/example-page.html` |
+| `content/blog/example_blog_post.md` | `output/blog/example-blog-post.html` |
+| `Pages` archive | `output/pages/pages.html` |
+| `Blog` archive | `output/blog/blog.html` |
+| `Pages` RSS feed | `output/pages.rss` |
+| `Blog` RSS feed | `output/blog.rss` |
 
-You can also pass custom attributes to the collection. These attributes will be passed onto each
-page in the collection as well.
+Don't edit the files in `output/`, because the next build overwrites them.
 
-#### Custom Collections
+## Plugins and themes
 
-We named our collection Blog but there aren't a lot of features that come with a blog included.
-Render Engine actually has a built-in `Blog` class you can use to create a blog. It will
-automatically create a collection of posts and a page for each post. It will also create a page for
-the blog index and an RSS Feed.
-
-It's still rendered using the same `render_collection` decorator.
-
-```python
-# app.py
-
-@mysite.render_collection()
-class Blog(Blog):
-  template="blog.html"
-  content_path="content/blog"
-```
+You can add more features to your site with [plugins], and a different look with [themes].
 
 ### Continue to [Creating a Page]
 
-[base-parser]: ../parsers.md#basepageparser
-[markdown-parser]: ../parsers.md#markdownpageparser
-[custom-collections]: ../custom_collections.md
-[jinja2-docs]: https://jinja.palletsprojects.com/en/3.0.x/
-[python-frontmatter]: https://pypi.org/project/python-frontmatter/
-
+[check the configuration]: installation.md#check-the-configuration
+[creating a collection]: creating-a-collection.md
 [creating a page]: creating-a-page.md
+[installation and creating an app]: installation.md
+[jinja]: https://jinja.palletsprojects.com/
+[plugins]: ../plugins.md
+[templates]: ../templates.md
+[themes]: ../theme_management.md
