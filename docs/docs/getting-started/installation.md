@@ -91,16 +91,22 @@ uv run render-engine serve # uv
 render-engine serve # pip
 ```
 
-!!! Note
-    Add `--reload` to rebuild the site every time you change something in `content/` or `templates/`, and `--clean`
-    to remove the previous output before building.
-
 To only build the site, without serving it:
 
 ```bash
 uv run render-engine build # uv
 render-engine build # pip
 ```
+
+!!! warning "Old pages stay in the output folder"
+    Render Engine doesn't delete old files when it builds your site. If you rename or delete a page, or change its
+    `slug`, the old page stays in `output` and still opens in your browser.
+
+    Add `--clean` to `serve` or `build` to empty the folder first. This deletes everything in `output`, so don't keep
+    your own files there.
+
+While you're working on your site, add `--reload` as well. It rebuilds the site every time you change something in
+`content/`, `templates/` or `static/`:
 
 ### Without the CLI
 
