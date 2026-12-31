@@ -693,6 +693,10 @@ def test_report_render_errors_uses_color_and_links_to_error_file(site, monkeypat
     monkeypatch.setenv("FORCE_COLOR", "1")
     monkeypatch.setenv("TERM", "xterm-256color")
     monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.setattr(
+        "rich.console.detect_legacy_windows", lambda: False
+    )  # old Windows consoles do not support links
+
     site.output_path = site.output_path / "folder with spaces"
     site.output_path.mkdir(parents=True)
     error = ValueError("boom")
