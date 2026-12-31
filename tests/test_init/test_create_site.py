@@ -63,23 +63,23 @@ def template_dir(tmp_path):
     """
     template = tmp_path / "template"
     (template / "nested" / "deeper").mkdir(parents=True)
-    (template / "top.txt").write_text("top")
-    (template / "nested" / "deeper" / "file.txt").write_text("deep")
-    (template / "page.html.jinja").write_text("{{ site_title }}")
+    (template / "top.txt").write_text("top", encoding="utf-8")
+    (template / "nested" / "deeper" / "file.txt").write_text("deep", encoding="utf-8")
+    (template / "page.html.jinja").write_text("{{ site_title }}", encoding="utf-8")
     # dot-files that belong to the new project
-    (template / ".gitignore").write_text("output/")
+    (template / ".gitignore").write_text("output/", encoding="utf-8")
     (template / ".github" / "workflows").mkdir(parents=True)
-    (template / ".github" / "workflows" / "build.yml").write_text("on: push")
-    (template / "nested" / ".settings.toml.jinja").write_text("{{ site_title }}")
+    (template / ".github" / "workflows" / "build.yml").write_text("on: push", encoding="utf-8")
+    (template / "nested" / ".settings.toml.jinja").write_text("{{ site_title }}", encoding="utf-8")
     # files and folders that must be ignored, at the top and nested
-    (template / ".DS_Store").write_text("junk")
-    (template / ".env").write_text("SECRET=1")
-    (template / "nested" / ".DS_Store").write_text("junk")
+    (template / ".DS_Store").write_text("junk", encoding="utf-8")
+    (template / ".env").write_text("SECRET=1", encoding="utf-8")
+    (template / "nested" / ".DS_Store").write_text("junk", encoding="utf-8")
     (template / ".git").mkdir()
-    (template / ".git" / "config").write_text("[core]")
+    (template / ".git" / "config").write_text("[core]", encoding="utf-8")
     (template / "__pycache__").mkdir()
     (template / "__pycache__" / "app.cpython-314.pyc").write_bytes(b"\x00")
-    return template
+    return template  # type: ignore
 
 
 # Project folder
@@ -162,8 +162,8 @@ def test_custom_template_dir_is_used(options, tmp_path, template_dir):
     """Files and nested folders of the given template are copied."""
     site_path = create_site(options, tmp_path / "sites", template_dir=template_dir)
 
-    assert (site_path / "top.txt").read_text() == "top"
-    assert (site_path / "nested" / "deeper" / "file.txt").read_text() == "deep"
+    assert (site_path / "top.txt").read_text(encoding="utf-8") == "top"
+    assert (site_path / "nested" / "deeper" / "file.txt").read_text(encoding="utf-8") == "deep"
 
 
 def test_ignored_files_and_folders_are_not_copied(options, tmp_path, template_dir):
@@ -178,8 +178,8 @@ def test_project_dot_files_are_copied(options, tmp_path, template_dir):
     """Dot files that belong to a project, like .gitignore, are copied."""
     site_path = create_site(options, tmp_path / "sites", template_dir=template_dir)
 
-    assert (site_path / ".gitignore").read_text() == "output/"
-    assert (site_path / ".github" / "workflows" / "build.yml").read_text() == "on: push"
+    assert (site_path / ".gitignore").read_text(encoding="utf-8") == "output/"
+    assert (site_path / ".github" / "workflows" / "build.yml").read_text(encoding="utf-8") == "on: push"
     assert (site_path / "nested" / ".settings.toml").read_text(encoding="utf-8") == "My Blog"
 
 
@@ -277,7 +277,7 @@ def test_example_content_follows_the_answers(tmp_path, include_blog, include_col
     assert (site_path / "content" / "pages").exists() is include_collection
     assert (site_path / "templates" / "archive.html").exists() is (include_blog or include_collection)
 
-    app_py = (site_path / "app.py").read_text()
+    app_py = (site_path / "app.py").read_text(encoding="utf-8")
 
     assert "\n\n\n\n" not in app_py  # never more than 2 blank lines in a row
     assert '"page.html"\n@app' not in app_py  # a blank line between the classes
@@ -297,7 +297,7 @@ def test_custom_jinja_file_is_rendered(options, tmp_path, template_dir):
 
 def test_unknown_template_variable_is_rejected(options, tmp_path, template_dir):
     """A misspelled variable in a template is reported instead of left empty."""
-    (template_dir / "typo.txt.jinja").write_text(MISSPELLED_TEMPLATE)
+    (template_dir / "typo.txt.jinja").write_text(MISSPELLED_TEMPLATE, encoding="utf-8")
 
     # typo on purpose, see MISSPELLED_TEMPLATE
     with pytest.raises(TemplateFileError, match="'typo.txt.jinja' can't be rendered: 'site_tilte' is undefined"):
@@ -336,13 +336,13 @@ def test_template_dir_as_string_is_accepted(options, tmp_path, template_dir):
     """The template folder can be a string as well as a Path."""
     site_path = create_site(options, tmp_path / "sites", template_dir=str(template_dir))
 
-    assert (site_path / "top.txt").read_text() == "top"
+    assert (site_path / "top.txt").read_text(encoding="utf-8") == "top"
 
 
 def test_destination_that_is_a_file_is_rejected(options, tmp_path):
     """A destination that is a file is rejected."""
     destination = tmp_path / "notes.txt"
-    destination.write_text("not a folder")
+    destination.write_text("not a folder", encoding="utf-8")
 
     with pytest.raises(NotADirectoryError):
         create_site(options, destination)
@@ -352,7 +352,7 @@ def test_destination_inside_template_dir(options, template_dir):
     """A site created inside the template folder doesn't copy itself."""
     site_path = create_site(options, template_dir, template_dir=template_dir)
 
-    assert (site_path / "top.txt").read_text() == "top"
+    assert (site_path / "top.txt").read_text(encoding="utf-8") == "top"
     assert not (site_path / options.project_slug).exists()
 
 
@@ -373,7 +373,7 @@ def test_interrupted_site_is_removed(options, tmp_path, template_dir, monkeypatc
 @pytest.mark.parametrize("extra_file, output", [("top.txt.jinja", "top.txt"), ("page.html", "page.html")])
 def test_two_files_for_the_same_output_are_rejected(options, tmp_path, template_dir, extra_file, output):
     """Two template files that would create the same file are rejected."""
-    (template_dir / extra_file).write_text("duplicate")
+    (template_dir / extra_file).write_text("duplicate", encoding="utf-8")
 
     with pytest.raises(ValueError, match=f"more than one file that creates {output!r}"):
         create_site(options, tmp_path / "sites", template_dir=template_dir)
@@ -383,8 +383,8 @@ def test_two_files_for_the_same_output_are_rejected(options, tmp_path, template_
 
 def test_app_template_and_file_with_app_filename_are_rejected(tmp_path, template_dir):
     """The app template and a file named like the app file are rejected together."""
-    (template_dir / "app.py.jinja").write_text("app = None")
-    (template_dir / "main.py").write_text("print('hello')")
+    (template_dir / "app.py.jinja").write_text("app = None", encoding="utf-8")
+    (template_dir / "main.py").write_text("print('hello')", encoding="utf-8")
     options = InitOptions(site_title="My Blog", app_filename="main.py")
 
     with pytest.raises(ValueError, match="more than one file that creates 'main.py'"):
@@ -393,7 +393,7 @@ def test_app_template_and_file_with_app_filename_are_rejected(tmp_path, template
 
 def test_failed_site_removes_created_parent_folders(options, tmp_path, template_dir):
     """If creation fails, parent folders it created are removed too."""
-    (template_dir / "typo.txt.jinja").write_text(MISSPELLED_TEMPLATE)
+    (template_dir / "typo.txt.jinja").write_text(MISSPELLED_TEMPLATE, encoding="utf-8")
 
     with pytest.raises(TemplateFileError):
         create_site(options, tmp_path / "sites" / "personal", template_dir=template_dir)
@@ -403,15 +403,15 @@ def test_failed_site_removes_created_parent_folders(options, tmp_path, template_
 
 def test_failed_site_keeps_existing_destination(options, tmp_path, template_dir):
     """If creation fails, a destination that already existed is kept."""
-    (template_dir / "typo.txt.jinja").write_text(MISSPELLED_TEMPLATE)
+    (template_dir / "typo.txt.jinja").write_text(MISSPELLED_TEMPLATE, encoding="utf-8")
     destination = tmp_path / "sites"
     destination.mkdir()
-    (destination / "other.txt").write_text("keep me")
+    (destination / "other.txt").write_text("keep me", encoding="utf-8")
 
     with pytest.raises(TemplateFileError):
         create_site(options, destination, template_dir=template_dir)
 
-    assert (destination / "other.txt").read_text() == "keep me"
+    assert (destination / "other.txt").read_text(encoding="utf-8") == "keep me"
     assert not (destination / "my-blog").exists()
 
 

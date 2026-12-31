@@ -27,7 +27,7 @@ def site(tmp_path_factory):
     tmp_template_path.mkdir(parents=True)
     template_file_name = "template_file.html"
     template_file = tmp_template_path / template_file_name
-    template_file.write_text("{{ content }}\n")
+    template_file.write_text("{{ content }}\n", encoding="utf-8")
 
     coll_pages = defaultdict(list)
     for collection in ["coll1", "coll2"]:
@@ -48,7 +48,8 @@ def site(tmp_path_factory):
                 title=f"Page {n}",
                 slug=f"page{n}",
                 url="{{ site_map.find('page0', collection='coll1').url_for }}",
-            )
+            ),
+            encoding="utf-8",
         )
 
     class testSite(Site):
@@ -139,14 +140,14 @@ def test_site_map_search(site, value, params, expected):
 
 def test_find_in_template(site):
     site.render()
-    assert (site.output_path / "page1.html").read_text() == "Page 1\n/coll1-route/page0.html"
+    assert (site.output_path / "page1.html").read_text(encoding="utf-8") == "Page 1\n/coll1-route/page0.html"
 
 
 def test_site_map_to_xml(site):
     site.render_xml_site_map = True
     site.render()
     assert (
-        (site.output_path / "site_map.xml").read_text()
+        (site.output_path / "site_map.xml").read_text(encoding="utf-8")
         == """<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 <url>
@@ -196,7 +197,7 @@ def test_static_site_map_entry_attributes(tmp_path):
     static_dir = tmp_path / "static"
     (static_dir / "css").mkdir(parents=True)
     file_path = static_dir / "css" / "main.css"
-    file_path.write_text("body { color: red; }")
+    file_path.write_text("body { color: red; }", encoding="utf-8")
 
     entry = StaticSiteMapEntry(file_path, static_dir, url_prefix="static")
 
@@ -210,8 +211,8 @@ def test_static_site_map_entry_attributes(tmp_path):
 def test_add_static_files_adds_entry_per_file(tmp_path):
     static_dir = tmp_path / "static"
     (static_dir / "images").mkdir(parents=True)
-    (static_dir / "style.css").write_text("body{}")
-    (static_dir / "images" / "logo.png").write_text("fake-png-bytes")
+    (static_dir / "style.css").write_text("body{}", encoding="utf-8")
+    (static_dir / "images" / "logo.png").write_text("fake-png-bytes", encoding="utf-8")
 
     sm = SiteMap("http://example.com")
     sm.add_static_files([static_dir])
@@ -225,8 +226,8 @@ def test_add_static_files_multiple_static_dirs_no_collision(tmp_path):
     static_dir_2 = tmp_path / "theme_static"
     static_dir_1.mkdir()
     static_dir_2.mkdir()
-    (static_dir_1 / "logo.png").write_text("a")
-    (static_dir_2 / "logo.png").write_text("b")
+    (static_dir_1 / "logo.png").write_text("a", encoding="utf-8")
+    (static_dir_2 / "logo.png").write_text("b", encoding="utf-8")
 
     sm = SiteMap("http://example.com")
     sm.add_static_files([static_dir_1, static_dir_2])
@@ -238,7 +239,7 @@ def test_add_static_files_multiple_static_dirs_no_collision(tmp_path):
 def test_add_static_files_can_be_found_via_site_map_find(tmp_path):
     static_dir = tmp_path / "static"
     static_dir.mkdir()
-    (static_dir / "logo.png").write_text("fake-png-bytes")
+    (static_dir / "logo.png").write_text("fake-png-bytes", encoding="utf-8")
 
     sm = SiteMap("http://example.com")
     sm.add_static_files([static_dir])
@@ -252,8 +253,8 @@ def test_add_static_files_can_be_found_via_site_map_find(tmp_path):
 def test_add_static_files_include_patterns_filters_files(tmp_path):
     static_dir = tmp_path / "static"
     static_dir.mkdir()
-    (static_dir / "logo.png").write_text("a")
-    (static_dir / "notes.txt").write_text("b")
+    (static_dir / "logo.png").write_text("a", encoding="utf-8")
+    (static_dir / "notes.txt").write_text("b", encoding="utf-8")
 
     sm = SiteMap("http://example.com")
     sm.add_static_files([static_dir], include_patterns=["*.png"])
@@ -265,8 +266,8 @@ def test_add_static_files_include_patterns_filters_files(tmp_path):
 def test_add_static_files_exclude_patterns_filters_files(tmp_path):
     static_dir = tmp_path / "static"
     static_dir.mkdir()
-    (static_dir / "logo.png").write_text("a")
-    (static_dir / "logo.png.bak").write_text("b")
+    (static_dir / "logo.png").write_text("a", encoding="utf-8")
+    (static_dir / "logo.png.bak").write_text("b", encoding="utf-8")
 
     sm = SiteMap("http://example.com")
     sm.add_static_files([static_dir], exclude_patterns=["*.bak"])
@@ -278,8 +279,8 @@ def test_add_static_files_exclude_patterns_filters_files(tmp_path):
 def test_add_static_files_exclude_dirs_skips_directory(tmp_path):
     static_dir = tmp_path / "static"
     (static_dir / "drafts").mkdir(parents=True)
-    (static_dir / "logo.png").write_text("a")
-    (static_dir / "drafts" / "wip.png").write_text("b")
+    (static_dir / "logo.png").write_text("a", encoding="utf-8")
+    (static_dir / "drafts" / "wip.png").write_text("b", encoding="utf-8")
 
     sm = SiteMap("http://example.com")
     sm.add_static_files([static_dir], exclude_dirs=["drafts"])
@@ -292,9 +293,9 @@ def test_add_static_files_include_dirs_overrides_exclude_dirs(tmp_path):
     static_dir = tmp_path / "static"
     (static_dir / "drafts" / "public").mkdir(parents=True)
     (static_dir / "drafts" / "private").mkdir(parents=True)
-    (static_dir / "drafts" / "public" / "notice.png").write_text("a")
-    (static_dir / "drafts" / "private" / "secret.png").write_text("b")
-    (static_dir / "logo.png").write_text("c")
+    (static_dir / "drafts" / "public" / "notice.png").write_text("a", encoding="utf-8")
+    (static_dir / "drafts" / "private" / "secret.png").write_text("b", encoding="utf-8")
+    (static_dir / "logo.png").write_text("c", encoding="utf-8")
 
     sm = SiteMap("http://example.com")
     sm.add_static_files(
@@ -310,7 +311,7 @@ def test_add_static_files_include_dirs_overrides_exclude_dirs(tmp_path):
 def test_include_static_in_site_map_false_excludes_from_map(tmp_path):
     static_dir = tmp_path / "static"
     static_dir.mkdir()
-    (static_dir / "logo.png").write_text("a")
+    (static_dir / "logo.png").write_text("a", encoding="utf-8")
 
     sm = SiteMap("", {}, static_paths=[static_dir])
     sm.include_static_in_site_map = False
@@ -323,10 +324,10 @@ def test_site_static_filters_apply_through_render(tmp_path_factory):
     base_temp_path = tmp_path_factory.getbasetemp()
     static_dir = base_temp_path / "filtered_static"
     static_dir.mkdir(exist_ok=True)
-    (static_dir / "logo.png").write_text("a")
-    (static_dir / "notes.txt").write_text("b")
+    (static_dir / "logo.png").write_text("a", encoding="utf-8")
+    (static_dir / "notes.txt").write_text("b", encoding="utf-8")
     (static_dir / "drafts").mkdir(exist_ok=True)
-    (static_dir / "drafts" / "wip.png").write_text("c")
+    (static_dir / "drafts" / "wip.png").write_text("c", encoding="utf-8")
 
     tmp_output_path = base_temp_path / "filtered_output"
     tmp_template_path = base_temp_path / "filtered_templates"
@@ -350,7 +351,7 @@ def test_site_static_filters_apply_through_render(tmp_path_factory):
 def test_include_static_in_site_map_true_includes_in_map(tmp_path):
     static_dir = tmp_path / "static"
     static_dir.mkdir()
-    (static_dir / "logo.png").write_text("a")
+    (static_dir / "logo.png").write_text("a", encoding="utf-8")
 
     sm = SiteMap("", {}, static_paths=[static_dir])
     sm.include_static_in_site_map = True

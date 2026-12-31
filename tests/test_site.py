@@ -60,7 +60,7 @@ def test_site_page_in_route_list(site, tmp_path: Path):
     tmp_dir = tmp_path / "content"
     tmp_dir.mkdir()
     file = tmp_dir / "test.md"
-    file.write_text("test")
+    file.write_text("test", encoding="utf-8")
 
     # assert that the route list is empty
     assert len(site.route_list) == 0
@@ -120,7 +120,7 @@ def test_url_for_Page_in_site(site, tmp_path: Path):
     site.render()
     custom_page = site.output_path / "custompage.html"
     assert custom_page.exists()
-    assert custom_page.read_text() == "The URL is '/custompage.html'"
+    assert custom_page.read_text(encoding="utf-8") == "The URL is '/custompage.html'"
 
 
 def test_collection_archive_in_route_list(site, tmp_path: Path):
@@ -145,9 +145,12 @@ def test_collection_archive_in_route_list(site, tmp_path: Path):
     site.render()
     assert site.output_path.joinpath("customcollection.html").exists()
     assert site.output_path.joinpath("customcollectionpage.html").exists()
-    assert site.output_path.joinpath("customcollection.html").read_text() == "This is the collection archive"
     assert (
-        site.output_path.joinpath("customcollectionpage.html").read_text()
+        site.output_path.joinpath("customcollection.html").read_text(encoding="utf-8")
+        == "This is the collection archive"
+    )
+    assert (
+        site.output_path.joinpath("customcollectionpage.html").read_text(encoding="utf-8")
         == "The collection archive route is at '/customcollection.html'"
     )
 
@@ -158,7 +161,7 @@ def site_with_collection(tmp_path_factory: pytest.TempPathFactory):
     collection_archive_output_path = collection_archive_path / "output"
     static_tmp_dir = collection_archive_path / "static"
     static_tmp_dir.mkdir(parents=True)
-    Path(static_tmp_dir / Path("test.txt")).write_text("test")
+    Path(static_tmp_dir / Path("test.txt")).write_text("test", encoding="utf-8")
 
     _site = Site()
     _site.output_path = collection_archive_output_path
@@ -273,7 +276,7 @@ def test_url_for_Collection_in_site(site: Site, tmp_path: Path):
     site.render()
     custom_page = site.output_path / "customcollectionpage.html"
     assert custom_page.exists()
-    assert custom_page.read_text() == "The URL is '/customcollectionpage.html'"
+    assert custom_page.read_text(encoding="utf-8") == "The URL is '/customcollectionpage.html'"
 
 
 def test_site_output_path(site, tmp_path: Path):
@@ -303,8 +306,8 @@ def tests_site_nested_static_paths(tmp_path: Path, site: Site):
     output_tmp_dir.mkdir()
     static_tmp_dir.mkdir()
     Path(static_tmp_dir / "nested").mkdir()
-    Path(static_tmp_dir / "nested" / Path("test.txt")).write_text("test")
-    Path(static_tmp_dir / Path("test.txt")).write_text("test")
+    Path(static_tmp_dir / "nested" / Path("test.txt")).write_text("test", encoding="utf-8")
+    Path(static_tmp_dir / Path("test.txt")).write_text("test", encoding="utf-8")
 
     site.output_path = output_tmp_dir
     site.static_paths.add(static_tmp_dir)
@@ -319,11 +322,11 @@ def tests_site_multiple_static_paths(tmp_path: Path, site: Site):
     output_tmp_dir = tmp_path / "output"
     output_tmp_dir.mkdir()
     static_tmp_dir.mkdir()
-    Path(static_tmp_dir / Path("test.txt")).write_text("test")
+    Path(static_tmp_dir / Path("test.txt")).write_text("test", encoding="utf-8")
 
     second_static_tmp_dir = tmp_path / "static2"
     second_static_tmp_dir.mkdir()
-    Path(second_static_tmp_dir / Path("test2.txt")).write_text("test")
+    Path(second_static_tmp_dir / Path("test2.txt")).write_text("test", encoding="utf-8")
 
     site.output_path = output_tmp_dir
     site.static_paths.update([static_tmp_dir, second_static_tmp_dir])
@@ -429,7 +432,7 @@ def test_site_with_data_object(tmp_path, seri_in, seri_out, kwargs):
         serializer = seri_out
 
     site.render()
-    output_file = (output_path / output_filename).read_text()
+    output_file = (output_path / output_filename).read_text(encoding="utf-8")
     assert seri_in(output_file) == source_data
 
 
@@ -535,7 +538,7 @@ def test_static_files_appear_in_site_map_after_render(tmp_path: Path):
     """Static files should be included in site.site_map once the site has been rendered"""
     static_dir = tmp_path / "static"
     static_dir.mkdir()
-    (static_dir / "logo.png").write_text("fake-image-bytes")
+    (static_dir / "logo.png").write_text("fake-image-bytes", encoding="utf-8")
 
     site = Site()
     site.output_path = tmp_path / "output"
@@ -557,7 +560,7 @@ def test_static_files_appear_in_xml_site_map(tmp_path: Path):
     """Rendered site_map.xml should include a <url> entry for static files"""
     static_dir = tmp_path / "static"
     static_dir.mkdir()
-    (static_dir / "logo.png").write_text("fake-image-bytes")
+    (static_dir / "logo.png").write_text("fake-image-bytes", encoding="utf-8")
 
     site = Site()
     site.output_path = tmp_path / "output"
@@ -571,7 +574,7 @@ def test_static_files_appear_in_xml_site_map(tmp_path: Path):
 
     site.render()
 
-    xml_content = (site.output_path / "site_map.xml").read_text()
+    xml_content = (site.output_path / "site_map.xml").read_text(encoding="utf-8")
     assert "http://localhost:8000/static/logo.png" in xml_content
 
 
@@ -579,7 +582,7 @@ def test_nested_static_files_appear_in_site_map(tmp_path: Path):
     """Nested static files (subfolders) should also get their own site map entry"""
     static_dir = tmp_path / "static"
     (static_dir / "nested").mkdir(parents=True)
-    (static_dir / "nested" / "test.txt").write_text("test")
+    (static_dir / "nested" / "test.txt").write_text("test", encoding="utf-8")
 
     site = Site()
     site.output_path = tmp_path / "output"
@@ -608,7 +611,7 @@ def test_nested_static_files_appear_in_site_map(tmp_path: Path):
 def test_render_reports_route_errors_without_aborting(site, tmp_path: Path, capsys, raise_on_error, print_errors):
     """Tests that errors during rendering are properly handled"""
     template = tmp_path / "t.html"
-    template.write_text("ok")
+    template.write_text("ok", encoding="utf-8")
     site.theme_manager.engine.loader.loaders.insert(0, FileSystemLoader(tmp_path))
     site.raise_on_error = raise_on_error
     site.print_errors = print_errors
@@ -637,7 +640,7 @@ def test_render_reports_route_errors_without_aborting(site, tmp_path: Path, caps
     assert match, err
     report = Path(match.group("path").strip())
     assert report.exists()
-    contents = report.read_text()
+    contents = report.read_text(encoding="utf-8")
     if print_errors:
         assert contents in err
     assert "boom" in contents

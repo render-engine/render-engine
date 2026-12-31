@@ -19,7 +19,7 @@ custom: "test"
 This is a test page
 """
 
-    d.write_text(content)
+    d.write_text(content, encoding="utf-8")
     return Page(content_path=d)
 
 
@@ -167,6 +167,34 @@ def test_no_prerender():
     assert CustomPage()._render_from_template(template=CustomPage.template) == "1234\n{{ site_map.find('test') }}"
 
 
+def test_page_render_with_emoji(tmp_path: pathlib.Path):
+    """Tests that a page with emoji and unicode renders and writes to file with utf-8 encoding"""
+    from render_engine import Site
+
+    site = Site()
+    site.output_path = tmp_path
+
+    class EmojiPage(Page):
+        content = "Hello 🚀 World! 😊 日本語"
+
+    site.page(EmojiPage)
+    site.render()
+
+    output_file = tmp_path / "emojipage.html"
+    assert output_file.exists()
+    assert "Hello 🚀 World! 😊 日本語" in output_file.read_text(encoding="utf-8")
+
+
+def test_page_from_file_with_emoji(tmp_path: pathlib.Path):
+    """Tests that a page with emoji in its content_path file is parsed correctly with utf-8 encoding"""
+    content_file = tmp_path / "emoji_page.md"
+    content_file.write_text("# Welcome 🎉\n\nEnjoy your stay! 🌟", encoding="utf-8")
+
+    page = Page(content_path=content_file)
+    assert "Welcome 🎉" in page.content
+    assert "Enjoy your stay! 🌟" in page.content
+
+
 class TestRedirectPage:
     @pytest.mark.parametrize(
         "content, content_path, expected",
@@ -179,7 +207,7 @@ class TestRedirectPage:
     def test_renders_properly(self, tmp_path: pathlib.Path, content: str, content_path: bool, expected: str):
         if content_path:
             d = tmp_path / "test_page.md"
-            d.write_text(content)
+            d.write_text(content, encoding="utf-8")
             content = None
             content_path = d
 

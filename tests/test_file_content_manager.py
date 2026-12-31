@@ -9,7 +9,7 @@ def test_find_entry(tmp_path):
     content_path.mkdir(parents=True)
     filepath = content_path / "content.md"
     content = "Test new content"
-    filepath.write_text(content)
+    filepath.write_text(content, encoding="utf-8")
 
     class TestCollection(Collection):
         content_path = Path(tmp_path, "test-collection")
@@ -27,7 +27,7 @@ def test_find_no_valid_entry(tmp_path):
     content_path.mkdir(parents=True)
     filepath = content_path / "content.md"
     content = "Test new content"
-    filepath.write_text(content)
+    filepath.write_text(content, encoding="utf-8")
 
     class TestCollection(Collection):
         content_path = Path(tmp_path, "test-collection")
@@ -60,7 +60,7 @@ def test_update_entry(tmp_path):
     filepath = content_path / "content.md"
     content = "Test new content"
     updated = "Test updated content"
-    filepath.write_text(content)
+    filepath.write_text(content, encoding="utf-8")
 
     class TestCollection(Collection):
         content_path = Path(tmp_path, "test-collection")
@@ -69,9 +69,9 @@ def test_update_entry(tmp_path):
     collection = TestCollection()
     assert len(collection.content_manager) == 1
     page = collection.content_manager.find_entry(content_path=filepath)
-    assert filepath.read_text() == page.content
+    assert filepath.read_text(encoding="utf-8") == page.content
     collection.content_manager.update_entry(page, content=updated, test_attr="Test")
-    assert filepath.read_text() == f"---\ntest_attr: Test\n---\n\n{updated}"
+    assert filepath.read_text(encoding="utf-8") == f"---\ntest_attr: Test\n---\n\n{updated}"
     page = collection.content_manager.find_entry(content_path=filepath)
     assert page.content == updated
     assert page.test_attr == "Test"

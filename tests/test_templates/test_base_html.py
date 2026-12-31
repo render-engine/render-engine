@@ -35,7 +35,7 @@ def test_base_html_body_class(theme_site):
     theme_site.route_list["testpage"].site = theme_site
     theme_site.route_list["testpage"].render(theme_site.theme_manager)
 
-    assert '<body class="my-class">' in (theme_site.output_path / "testpage.html").read_text()
+    assert '<body class="my-class">' in (theme_site.output_path / "testpage.html").read_text(encoding="utf-8")
 
 
 def test_base_html_head_include(theme_site):
@@ -53,7 +53,9 @@ def test_base_html_head_include(theme_site):
     theme_site.route_list["testpage"].site = theme_site
     theme_site.route_list["testpage"].render(theme_site.theme_manager)
 
-    assert "<script>console.log('test')</script>" in (theme_site.output_path / "testpage.html").read_text()
+    assert "<script>console.log('test')</script>" in (theme_site.output_path / "testpage.html").read_text(
+        encoding="utf-8"
+    )
 
 
 def test_base_html_head_reload_theme_count(theme_site):
