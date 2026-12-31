@@ -9,9 +9,10 @@ from collections.abc import Iterable
 from pathlib import Path
 from typing import Any, cast
 
-import rich
 from jinja2 import FileSystemLoader, PrefixLoader
+from rich.console import Console
 from rich.progress import Progress
+from rich.text import Text
 
 from ._base_object import BaseObject
 from .collection import Collection
@@ -417,15 +418,23 @@ class Site:
         error_file: Path = Path(self.output_path) / f"error_{int(dt.datetime.now().timestamp())}.log"
 
         report_exceptions: list[str] = []
+
+        console = Console(stderr=True, style="red", highlight=False, markup=False, soft_wrap=True)
+        console.print()
+
         for exception in render_errors:
             if not self.print_errors and hasattr(exception, "__notes__"):
-                print("\n".join(exception.__notes__), file=sys.stderr)
+                console.print("\n".join(exception.__notes__))
             report_exceptions.append("".join(traceback.format_exception(exception)))
 
         if self.print_errors:
             print("\n\n".join(report_exceptions), file=sys.stderr)
         error_file.write_text("\n\n".join(report_exceptions))
-        print(f"Exceptions found while rendering. Full tracebacks written to {error_file}", file=sys.stderr)
+        console.print(
+            "Exceptions found while rendering. Full tracebacks written to",
+            Text(str(error_file), style=f"link {error_file.resolve().as_uri()}"),
+        )
+
         return error_file.name
 
     def render(self, site_url: str | None = None) -> None:
@@ -443,9 +452,8 @@ class Site:
 
         :param site_url: Alternate URL for the site to use in the site map
         """
-        rich.print(
-            f"[green]Building {repr(self.site_vars.get('SITE_TITLE', 'your site'))} "
-            f"with Render Engine version {re_version}"
+        Console(style="green", highlight=False, markup=False, soft_wrap=True).print(
+            f"Building {self.site_vars.get('SITE_TITLE', 'your site')!r} with Render Engine version {re_version}\n"
         )
         with Progress() as progress:
             site_url = site_url if site_url is not None else self.site_vars.get("SITE_URL", "")
@@ -566,7 +574,7 @@ class Site:
             )
             progress.update(post_build_task, advance=1)
 
-            if render_errors:
-                error_log_path: str = self._report_render_errors(render_errors)
-                if self.raise_on_error:
-                    raise RuntimeError(f"Errors reported during rendering. See output at {error_log_path}")
+        if render_errors:
+            error_log_path: str = self._report_render_errors(render_errors)
+            if self.raise_on_error:
+                raise RuntimeError(f"Errors reported during rendering. See output at {error_log_path}")
