@@ -62,7 +62,7 @@ def test_answers_are_used(monkeypatch, tmp_path):
 
     site_path = tmp_path / "my-blog"
     assert (site_path / "main.py").is_file()
-    assert "site = Site()" in (site_path / "main.py").read_text()
+    assert "site = Site()" in (site_path / "main.py").read_text(encoding="utf-8")
     assert not (site_path / "content" / "pages").exists()
     assert (site_path / "content" / "blog").is_dir()
 
@@ -82,7 +82,7 @@ def test_invalid_answer_is_asked_again(monkeypatch, tmp_path, capsys):
     run_init(monkeypatch, "-o", str(tmp_path), answers=answers)
 
     assert "must start with http" in capsys.readouterr().out
-    assert "https://my-blog.dev" in (tmp_path / "my-blog" / "app.py").read_text()
+    assert "https://my-blog.dev" in (tmp_path / "my-blog" / "app.py").read_text(encoding="utf-8")
 
 
 def test_existing_folder_is_asked_again(monkeypatch, tmp_path, capsys):
@@ -105,7 +105,7 @@ def test_output_path_with_spaces_can_be_confirmed(monkeypatch, tmp_path, capsys)
     run_init(monkeypatch, "-o", str(tmp_path), answers=answers)
 
     assert "contains spaces" in capsys.readouterr().out
-    assert '"my site"' in (tmp_path / "untitled-site" / "app.py").read_text()
+    assert '"my site"' in (tmp_path / "untitled-site" / "app.py").read_text(encoding="utf-8")
 
 
 def test_output_path_with_spaces_is_asked_again(monkeypatch, tmp_path):
@@ -115,7 +115,7 @@ def test_output_path_with_spaces_is_asked_again(monkeypatch, tmp_path):
 
     run_init(monkeypatch, "-o", str(tmp_path), answers=answers)
 
-    assert '"my-site"' in (tmp_path / "untitled-site" / "app.py").read_text()
+    assert '"my-site"' in (tmp_path / "untitled-site" / "app.py").read_text(encoding="utf-8")
 
 
 def test_output_path_with_spaces_warns_with_no_input(monkeypatch, tmp_path, capsys):
@@ -123,7 +123,7 @@ def test_output_path_with_spaces_warns_with_no_input(monkeypatch, tmp_path, caps
     run_init(monkeypatch, "--no-input", "-o", str(tmp_path), "-e", '{"output_path": "my site"}')
 
     assert "Warning: the output path 'my site' contains spaces" in capsys.readouterr().err
-    assert '"my site"' in (tmp_path / "untitled-site" / "app.py").read_text()
+    assert '"my site"' in (tmp_path / "untitled-site" / "app.py").read_text(encoding="utf-8")
 
 
 def test_ask_returns_the_answer_without_changing_answers(monkeypatch):
@@ -157,7 +157,7 @@ def test_error_is_shown_as_one_line(monkeypatch, tmp_path, capsys):
 )
 def test_invalid_folder_is_rejected_before_the_questions(monkeypatch, tmp_path, capsys, args, message):
     """An invalid --output-dir is rejected before any question is asked."""
-    (tmp_path / "notes.txt").write_text("not a folder")
+    (tmp_path / "notes.txt").write_text("not a folder", encoding="utf-8")
     monkeypatch.chdir(tmp_path)
 
     with pytest.raises(SystemExit) as exit_info:

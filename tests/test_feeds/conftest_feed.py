@@ -9,7 +9,7 @@ def site(tmp_path):
     tmp_dir = tmp_path / "content"
     tmp_dir.mkdir()
     file = tmp_dir / "#"
-    file.write_text("test")
+    file.write_text("test", encoding="utf-8")
 
     site = Site()
 
@@ -27,7 +27,7 @@ def feed_test_site(tmp_path):
     tmp_dir = tmp_path / "content"
     tmp_dir.mkdir()
     file = tmp_dir / "#"
-    file.write_text("test")
+    file.write_text("test", encoding="utf-8")
 
     site = Site()
 

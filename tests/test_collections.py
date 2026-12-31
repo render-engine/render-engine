@@ -42,7 +42,7 @@ def test_pages_generate_from_collection_content_path(tmp_path: pathlib.Path):
 
     content = ["foo", "bar", "biz", "baz"]
     for count, val in enumerate(content):
-        dir.joinpath(f"test{count}.md").write_text(val)
+        dir.joinpath(f"test{count}.md").write_text(val, encoding="utf-8")
 
     class BasicCollection(Collection):
         content_path = dir
@@ -63,7 +63,7 @@ def test_collection_archive_no_items_per_page(caplog, tmp_path: pathlib.Path):
     tmp_dir = tmp_path / "content"
     tmp_dir.mkdir()
     file = tmp_dir / "test.md"
-    file.write_text("test")
+    file.write_text("test", encoding="utf-8")
 
     class BasicCollection(Collection):
         content_path = tmp_dir.absolute()
@@ -83,7 +83,7 @@ def test_collection_context(tmp_path: pathlib.Path):
     tmp_dir = tmp_path / "content"
     tmp_dir.mkdir()
     file = tmp_dir / "test.md"
-    file.write_text("test")
+    file.write_text("test", encoding="utf-8")
 
     class BasicCollection(Collection):
         content_path = tmp_dir.absolute()
@@ -107,10 +107,10 @@ def test_collection_archives_has_title_of_collection(tmp_path: pathlib.Path):
     tmp_dir.mkdir()
 
     file1 = tmp_dir / "test.md"
-    file1.write_text("test1")
+    file1.write_text("test1", encoding="utf-8")
 
     file2 = tmp_dir / "test2.md"
-    file2.write_text("test")
+    file2.write_text("test", encoding="utf-8")
 
     class BasicCollection(Collection):
         content_path = tmp_dir.absolute()
@@ -132,7 +132,7 @@ def test_collection_archives_has_template_vars(tmp_path: pathlib.Path):
     tmp_dir = tmp_path / "content"
     tmp_dir.mkdir()
     file = tmp_dir / "test.md"
-    file.write_text("test")
+    file.write_text("test", encoding="utf-8")
 
     class BasicCollection(Collection):
         content_path = tmp_dir.absolute()
@@ -152,10 +152,10 @@ def test_collection_paginated_archives_start_at_1(tmp_path: pathlib.Path):
     tmp_dir.mkdir()
 
     file1 = tmp_dir / "test.md"
-    file1.write_text("test1")
+    file1.write_text("test1", encoding="utf-8")
 
     file2 = tmp_dir / "test2.md"
-    file2.write_text("test")
+    file2.write_text("test", encoding="utf-8")
 
 
 @pytest.mark.parametrize(
@@ -468,7 +468,7 @@ def test_create_entry(tmp_path: pathlib.Path, content, context, expected):
     assert str(filepath) in BasicCollection().create_entry(
         filepath=filepath, editor=None, content=content, metadata=context
     )
-    assert filepath.read_text().strip() == expected
+    assert filepath.read_text(encoding="utf-8").strip() == expected
 
 
 def test_create_entry_no_filename():

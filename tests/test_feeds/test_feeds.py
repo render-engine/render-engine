@@ -58,7 +58,7 @@ def test_rss_feed_template_with_strictundefined(engine, tmp_path):
     tmp_dir = tmp_path / "content"
     tmp_dir.mkdir()
     file = tmp_dir / "#"
-    file.write_text("test")
+    file.write_text("test", encoding="utf-8")
 
     class TestCollection(Collection):
         pages = [Page(content_path=file)]

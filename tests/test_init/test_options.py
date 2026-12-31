@@ -164,7 +164,7 @@ def test_py_is_added_to_app_filename(app_filename, expected):
 
 def test_app_filename_check_ignores_local_files(tmp_path, monkeypatch):
     """A local file like app.py doesn't make 'app.py' a taken name."""
-    (tmp_path / "app.py").write_text("")
+    (tmp_path / "app.py").write_text("", encoding="utf-8")
     monkeypatch.syspath_prepend(tmp_path)
 
     assert InitOptions(app_filename="app.py").app_filename == "app.py"
