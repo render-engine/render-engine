@@ -7,6 +7,7 @@ import pluggy
 import pytest
 import toml
 from jinja2 import DictLoader, Environment, FileSystemLoader
+from rich.progress import Progress
 
 from render_engine import DataObject
 from render_engine.archive import Archive
@@ -643,3 +644,68 @@ def test_render_reports_route_errors_without_aborting(site, tmp_path: Path, caps
     assert "boom" in contents
     assert "Traceback" in contents
     assert (site.output_path / "goodpage.html").exists()
+
+
+def test_render_reports_errors_after_progress_bar_stops(site, monkeypatch):
+    """Tests that the progress bar has stopped before errors are reported, so it can't erase them"""
+    events = []
+
+    class RecordingProgress(Progress):
+        def stop(self):
+            super().stop()
+            events.append("progress stopped")
+
+    def report_render_errors(render_errors):
+        events.append("errors reported")
+        return "error.log"
+
+    monkeypatch.setattr("render_engine.site.Progress", RecordingProgress)
+    monkeypatch.setattr(site, "_report_render_errors", report_render_errors)
+
+    @site.page
+    class BadPage(Page):
+        def _render_content(self, engine: Environment | None = None, **kwargs):
+            raise ValueError("boom")
+
+    site.render()
+
+    assert events == ["progress stopped", "errors reported"]
+
+
+def test_report_render_errors_keeps_text_unchanged(site, capsys):
+    """Tests that square brackets aren't removed and long lines aren't split"""
+    site.output_path = site.output_path / ("long_folder_name" * 10)
+    site.output_path.mkdir(parents=True)
+    note = "ValueError while rendering 'list[str]' " + "long " * 30 + "note"
+    error = ValueError("boom")
+    error.add_note(note)
+
+    site._report_render_errors([error])
+
+    err = capsys.readouterr().err
+    error_file = next(site.output_path.glob("error_*.log"))
+    assert note in err
+    assert f"written to {error_file}" in err
+
+
+def test_report_render_errors_uses_color_and_links_to_error_file(site, monkeypatch, capsys):
+    """Tests that the error report is colored and the path to the error file is clickable in a terminal"""
+    monkeypatch.setenv("FORCE_COLOR", "1")
+    monkeypatch.setenv("TERM", "xterm-256color")
+    monkeypatch.delenv("NO_COLOR", raising=False)
+    monkeypatch.setattr(
+        "rich.console.detect_legacy_windows", lambda: False
+    )  # old Windows consoles do not support links
+
+    site.output_path = site.output_path / "folder with spaces"
+    site.output_path.mkdir(parents=True)
+    error = ValueError("boom")
+    error.add_note("ValueError while rendering 'badpage'")
+
+    site._report_render_errors([error])
+
+    err = capsys.readouterr().err
+    error_file = next(site.output_path.glob("error_*.log"))
+    assert re.search(r"\x1b\[[\d;]+mValueError while rendering", err)
+    assert re.search(r"\x1b\[[\d;]+mExceptions found", err)
+    assert f"{error_file.resolve().as_uri()}\x1b\\" in err
